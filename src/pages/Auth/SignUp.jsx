@@ -6,6 +6,10 @@ import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
 import Link from '@mui/material/Link'
+import InputAdornment from '@mui/material/InputAdornment'
+import IconButton from '@mui/material/IconButton'
+import Visibility from '@mui/icons-material/Visibility'
+import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import { useNavigate, Link as RouterLink } from 'react-router-dom'
 import { DEPARTMENTS } from '../../utils/mockAuth'
 import Alert from '@mui/material/Alert'
@@ -25,6 +29,8 @@ export default function SignUp() {
   const [toastOpen, setToastOpen] = useState(false)
   const [toastMsg, setToastMsg] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const navigate = useNavigate()
   const TopCenterTransition = forwardRef(function TopCenterTransition(props, ref) {
     return <Slide ref={ref} {...props} direction={props.in ? 'down' : 'up'} />
@@ -46,7 +52,8 @@ export default function SignUp() {
     </span>
   )
 
-  const emailError = useMemo(() => email && !/^[^@]+@gmail\.com$/i.test(email), [email])
+  // Basic email format validation (any domain): something@something.tld
+  const emailError = useMemo(() => email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), [email])
   const passwordMismatch = useMemo(() => confirmPassword && password !== confirmPassword, [password, confirmPassword])
   const passwordRules = useMemo(() => ({
     minLen: 8,
@@ -78,7 +85,7 @@ export default function SignUp() {
       return
     }
     if (emailError) {
-      const msg = 'Please use a valid @gmail.com address'
+      const msg = 'Please enter a valid email address'
       setError(msg)
       setToastMsg(msg)
       setToastOpen(true)
@@ -122,7 +129,7 @@ export default function SignUp() {
           <TextField label="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required fullWidth disabled={isSubmitting} />
           <TextField label="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} required fullWidth disabled={isSubmitting} />
         </Stack>
-        <TextField label="Email Address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required fullWidth error={emailError} helperText={emailError ? 'Please use a valid @gmail.com address' : ''} disabled={isSubmitting} />
+        <TextField label="Email Address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required fullWidth error={emailError} helperText={emailError ? 'Please enter a valid email address' : ''} disabled={isSubmitting} />
         <TextField select label="Department" value={department} onChange={(e) => { setDepartment(e.target.value); localStorage.setItem('selected_department', e.target.value) }} required fullWidth disabled={isSubmitting}>
           {DEPARTMENTS.map((d) => (
             <MenuItem key={d.acronym} value={d.name}>{d.name}</MenuItem>
@@ -130,7 +137,7 @@ export default function SignUp() {
         </TextField>
         <TextField 
           label="Password" 
-          type="password" 
+          type={showPassword ? 'text' : 'password'} 
           value={password} 
           onChange={(e) => setPassword(e.target.value)} 
           required 
@@ -138,10 +145,24 @@ export default function SignUp() {
           disabled={isSubmitting}
           error={passwordWeak && !!password}
           helperText={password && passwordWeak ? `Include ${passwordErrors.join(', ')}` : ''}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword(v => !v)}
+                  edge="end"
+                  disabled={isSubmitting}
+                >
+                  {showPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
         />
         <TextField 
           label="Confirm Password" 
-          type="password" 
+          type={showConfirmPassword ? 'text' : 'password'} 
           value={confirmPassword} 
           onChange={(e) => setConfirmPassword(e.target.value)} 
           required 
@@ -149,6 +170,20 @@ export default function SignUp() {
           error={passwordMismatch}
           helperText={passwordMismatch ? 'Passwords do not match' : ''}
           disabled={isSubmitting} 
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton
+                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowConfirmPassword(v => !v)}
+                  edge="end"
+                  disabled={isSubmitting}
+                >
+                  {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
         />
         <Button 
           type="submit" 

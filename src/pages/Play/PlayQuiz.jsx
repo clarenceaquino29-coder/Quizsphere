@@ -103,15 +103,30 @@ export default function PlayQuiz() {
           }
           return a
         }
-        // Shuffle questions and per-question choices (maintain correctIndex mapping)
+        // Shuffle questions and per-question choices (maintain correctIndex and aligned explanations/images)
         const shuffledQs = shuffle(qs).map((q) => {
           if (Array.isArray(q.choices) && q.choices.length > 0) {
-            const pairs = q.choices.map((c, i) => ({ c, i }))
+            const expArr = Array.isArray(q.choiceExplanations) ? q.choiceExplanations : []
+            const imgArr = Array.isArray(q.choiceImageUrls) ? q.choiceImageUrls : []
+            const pairs = q.choices.map((c, i) => ({
+              c,
+              i,
+              exp: expArr[i] ?? '',
+              img: imgArr[i] ?? '',
+            }))
             const shuffledPairs = shuffle(pairs)
             const newChoices = shuffledPairs.map(p => p.c)
+            const newExps = shuffledPairs.map(p => p.exp)
+            const newImgs = shuffledPairs.map(p => p.img)
             const originalCorrect = Number.isInteger(q.correctIndex) ? q.correctIndex : 0
             const newCorrectIndex = Math.max(0, shuffledPairs.findIndex(p => p.i === originalCorrect))
-            return { ...q, choices: newChoices, correctIndex: newCorrectIndex }
+            return {
+              ...q,
+              choices: newChoices,
+              choiceExplanations: newExps,
+              choiceImageUrls: newImgs,
+              correctIndex: newCorrectIndex,
+            }
           }
           return q
         })

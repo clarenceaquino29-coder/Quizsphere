@@ -8,6 +8,10 @@ import Link from '@mui/material/Link'
 import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
 import Slide from '@mui/material/Slide'
+import InputAdornment from '@mui/material/InputAdornment'
+import IconButton from '@mui/material/IconButton'
+import Visibility from '@mui/icons-material/Visibility'
+import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import { useNavigate, Link as RouterLink, useLocation } from 'react-router-dom'
 import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
@@ -24,6 +28,7 @@ export default function Login() {
   const [toastMsg, setToastMsg] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [toastSeverity, setToastSeverity] = useState('error')
+  const [showPassword, setShowPassword] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
   const selectedDept = typeof window !== 'undefined' ? (localStorage.getItem('selected_department') || '') : ''
@@ -110,7 +115,29 @@ export default function Login() {
           </Box>
         )}
         <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required fullWidth disabled={isSubmitting} />
-        <TextField label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required fullWidth disabled={isSubmitting} />
+        <TextField 
+          label="Password" 
+          type={showPassword ? 'text' : 'password'} 
+          value={password} 
+          onChange={(e) => setPassword(e.target.value)} 
+          required 
+          fullWidth 
+          disabled={isSubmitting}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword(v => !v)}
+                  edge="end"
+                  disabled={isSubmitting}
+                >
+                  {showPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
+        />
         <Button type="submit" variant="contained" size="large" disabled={isSubmitting}>{isSubmitting ? <QuizsphereSpinner inline /> : 'Sign In'}</Button>
         <Stack direction="row" justifyContent="space-between">
           <Link component={RouterLink} to="/auth/forgot">Forgot password?</Link>

@@ -56,11 +56,7 @@ export default function AdminManage() {
   const [choiceExplanations, setChoiceExplanations] = useState(['', '', '', ''])
   const [choiceImageUrls, setChoiceImageUrls] = useState(['', '', '', ''])
   const [correctIndex, setCorrectIndex] = useState(0)
-  // Removed overall explanation and reference; using per-choice explanations only
-  const [questionType, setQuestionType] = useState('mcq') // 'mcq' | 'tf' | 'enum'
-  const [enumAnswersText, setEnumAnswersText] = useState('') // one per line
-  const [tfChoiceExplanations, setTfChoiceExplanations] = useState(['', ''])
-  const [tfChoiceImageUrls, setTfChoiceImageUrls] = useState(['', ''])
+  // Only multiple-choice questions are supported in the admin UI
 
   const [editingCatId, setEditingCatId] = useState('')
   const [editingCatName, setEditingCatName] = useState('')
@@ -103,8 +99,8 @@ export default function AdminManage() {
       try {
         const raw = await listQuestionsByCategory(activeCatId)
         const normalized = raw.map((q, idx) => {
-          const type = q.type === 'tf' || q.type === 'enum' || q.type === 'mcq' ? q.type : 'mcq'
-          const choices = Array.isArray(q.choices) ? q.choices : (type === 'tf' ? ['True','False'] : [])
+          const type = 'mcq'
+          const choices = Array.isArray(q.choices) ? q.choices : []
           const correctIndex = Number.isInteger(q.correctIndex) ? q.correctIndex : 0
           const correctAnswers = Array.isArray(q.correctAnswers) ? q.correctAnswers : []
           const safeId = q.id || `${q.categoryId || 'cat'}-${idx}`
@@ -203,56 +199,23 @@ export default function AdminManage() {
     e.preventDefault()
     if (!activeCatId || !questionText.trim() || !selectedDifficulty) return
     try {
-      if (questionType === 'mcq') {
-        const withIdx = choices.map((c,i)=>({ c: c.trim(), i }))
-        const filtered = withIdx.filter(x => x.c !== '')
-        const normChoices = filtered.map(x => x.c)
-        const normChoiceExps = filtered.map(x => (choiceExplanations[x.i] || '').trim())
-        const normChoiceImgs = filtered.map(x => (choiceImageUrls[x.i] || '').trim())
-        if (normChoices.length < 2) { setToast({ open: true, msg: 'Provide at least 2 choices', severity: 'warning' }); return }
-        if (normChoiceExps.some(exp => !exp)) { setToast({ open: true, msg: 'Provide an explanation for each choice', severity: 'warning' }); return }
-        await addQuestionFs({ 
-          categoryId: activeCatId, 
-          text: questionText.trim(), 
-          type: 'mcq',
-          choices: normChoices,
-          correctIndex: Math.min(Math.max(correctIndex, 0), Math.max(0, normChoices.length - 1)),
-          difficulty: selectedDifficulty,
-          choiceExplanations: normChoiceExps,
-          choiceImageUrls: normChoiceImgs,
-        })
-      } else if (questionType === 'tf') {
-        if (!(tfChoiceExplanations[0] || '').trim() || !(tfChoiceExplanations[1] || '').trim()) { setToast({ open: true, msg: 'Provide explanations for True and False', severity: 'warning' }); return }
-        await addQuestionFs({
-          categoryId: activeCatId,
-          text: questionText.trim(),
-          type: 'tf',
-          choices: ['True', 'False'],
-          correctIndex: correctIndex === 0 || correctIndex === 1 ? correctIndex : 0,
-          difficulty: selectedDifficulty,
-          choiceExplanations: [
-            (tfChoiceExplanations[0] || '').trim(),
-            (tfChoiceExplanations[1] || '').trim(),
-          ],
-          choiceImageUrls: [
-            (tfChoiceImageUrls[0] || '').trim(),
-            (tfChoiceImageUrls[1] || '').trim(),
-          ],
-        })
-      } else {
-        const answers = enumAnswersText
-          .split('\n')
-          .map(a => a.trim())
-          .filter(Boolean)
-        if (answers.length === 0) return
-        await addQuestionFs({
-          categoryId: activeCatId,
-          text: questionText.trim(),
-          type: 'enum',
-          correctAnswers: answers,
-          difficulty: selectedDifficulty,
-        })
-      }
+      const withIdx = choices.map((c,i)=>({ c: c.trim(), i }))
+      const filtered = withIdx.filter(x => x.c !== '')
+      const normChoices = filtered.map(x => x.c)
+      const normChoiceExps = filtered.map(x => (choiceExplanations[x.i] || '').trim())
+      const normChoiceImgs = filtered.map(x => (choiceImageUrls[x.i] || '').trim())
+      if (normChoices.length < 2) { setToast({ open: true, msg: 'Provide at least 2 choices', severity: 'warning' }); return }
+      if (normChoiceExps.some(exp => !exp)) { setToast({ open: true, msg: 'Provide an explanation for each choice', severity: 'warning' }); return }
+      await addQuestionFs({ 
+        categoryId: activeCatId, 
+        text: questionText.trim(), 
+        type: 'mcq',
+        choices: normChoices,
+        correctIndex: Math.min(Math.max(correctIndex, 0), Math.max(0, normChoices.length - 1)),
+        difficulty: selectedDifficulty,
+        choiceExplanations: normChoiceExps,
+        choiceImageUrls: normChoiceImgs,
+      })
       // Increment Specs items count for the active category's row (by category name)
       try {
         const cat = catsByDept.find(c => c.id === activeCatId)
@@ -270,8 +233,8 @@ export default function AdminManage() {
       // refresh questions and normalize like initial load
       const fresh = await listQuestionsByCategory(activeCatId)
       const normalized = fresh.map((q, idx) => {
-        const type = q.type === 'tf' || q.type === 'enum' || q.type === 'mcq' ? q.type : 'mcq'
-        const choices = Array.isArray(q.choices) ? q.choices : (type === 'tf' ? ['True','False'] : [])
+        const type = 'mcq'
+        const choices = Array.isArray(q.choices) ? q.choices : []
         const cIdx = Number.isInteger(q.correctIndex) ? q.correctIndex : 0
         const correctAnswers = Array.isArray(q.correctAnswers) ? q.correctAnswers : []
         const safeId = q.id || `${q.categoryId || 'cat'}-${idx}`
@@ -296,11 +259,7 @@ export default function AdminManage() {
       setChoiceExplanations(['', '', '', ''])
       setChoiceImageUrls(['', '', '', ''])
       setCorrectIndex(0)
-      setQuestionType('mcq')
-      setEnumAnswersText('')
       setSelectedDifficulty('')
-      setTfChoiceExplanations(['', ''])
-      setTfChoiceImageUrls(['', ''])
       setToast({ open: true, msg: 'Question added', severity: 'success' })
     } catch (err) {
       setToast({ open: true, msg: `Failed to add question: ${err?.message || 'Unknown error'}`, severity: 'error' })
@@ -571,13 +530,6 @@ export default function AdminManage() {
                   />
                   <Grid container spacing={1.5}>
                     <Grid item xs={12} sm={6} md={4}>
-                      <TextField select label="Question Type" value={questionType} onChange={(e) => setQuestionType(e.target.value)} fullWidth size="small">
-                        <MenuItem value="mcq">Multiple Choice</MenuItem>
-                        <MenuItem value="tf">True or False</MenuItem>
-                        <MenuItem value="enum">Enumeration</MenuItem>
-                      </TextField>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
                       <TextField 
                         select 
                         required 
@@ -607,7 +559,8 @@ export default function AdminManage() {
                     </Grid>
                   </Grid>
                   <Divider />
-                  {questionType === 'mcq' && (
+                  {/* Multiple choice editor (only supported type) */}
+                  {(
                     <>
                       <Grid container spacing={1.5} alignItems="center">
                         {choices.map((val, i) => (
@@ -660,53 +613,7 @@ export default function AdminManage() {
                       </Box>
                     </>
                   )}
-                  {questionType === 'tf' && (
-                    <Grid container spacing={1.5}>
-                      {[{ label: 'True', idx: 0 }, { label: 'False', idx: 1 }].map(({ label, idx }) => (
-                        <Grid item xs={12} sm={6} md={6} key={label}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Radio checked={correctIndex === idx} onChange={() => setCorrectIndex(idx)} />
-                            <TextField label={label} fullWidth size="small" value={label} disabled />
-                          </Box>
-                          <TextField
-                            label={`${label} explanation`}
-                            size="small"
-                            fullWidth
-                            sx={{ mt: 0.5 }}
-                            value={tfChoiceExplanations[idx]}
-                            onChange={(e) => setTfChoiceExplanations(arr => { const next = [...arr]; next[idx] = e.target.value; return next })}
-                          />
-                          <TextField
-                            label={`${label} image URL`}
-                            size="small"
-                            fullWidth
-                            sx={{ mt: 0.5 }}
-                            value={tfChoiceImageUrls[idx]}
-                            onChange={(e) => setTfChoiceImageUrls(arr => { const next = [...arr]; next[idx] = e.target.value; return next })}
-                            InputProps={{
-                              endAdornment: (
-                                <InputAdornment position="end">
-                                  <IconButton size="small" disabled={!tfChoiceImageUrls[idx]} onClick={() => { try { if (tfChoiceImageUrls[idx]) window.open(tfChoiceImageUrls[idx], '_blank', 'noopener,noreferrer') } catch (_) {} }}>
-                                    <LaunchIcon fontSize="small" />
-                                  </IconButton>
-                                </InputAdornment>
-                              )
-                            }}
-                          />
-                        </Grid>
-                      ))}
-                    </Grid>
-                  )}
-                  {questionType === 'enum' && (
-                    <TextField 
-                      label="Correct Answers (one per line)"
-                      value={enumAnswersText}
-                      onChange={(e) => setEnumAnswersText(e.target.value)}
-                      multiline
-                      minRows={4}
-                      placeholder={"e.g.\nMercury\nVenus\nEarth"}
-                    />
-                  )}
+                  {/* True/False and Enumeration question types are no longer supported in this UI */}
                   
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                     <Button 

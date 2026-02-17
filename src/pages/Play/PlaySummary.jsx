@@ -90,7 +90,7 @@ export default function PlaySummary() {
         <Paper sx={{ p: 3, borderRadius: 3 }}>
           <Alert severity="info">No attempt data found. Start a quiz to see a summary.</Alert>
           <Box sx={{ mt: 2, display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-            <Button onClick={() => navigate('/dashboard')}>Back to Dashboard</Button>
+            <Button onClick={() => navigate('/dashboard')}>Back to Quizzes</Button>
             <Button variant="contained" onClick={() => navigate(`/play/${catId}`)}>Back to Quiz</Button>
           </Box>
         </Paper>
@@ -131,7 +131,7 @@ export default function PlaySummary() {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mt: 2, flexWrap: 'wrap' }}>
           <Button variant="contained" onClick={() => navigate(`/play/${catId}`, { state: { retake: true } })}>Retake Quiz</Button>
           <Box sx={{ display: 'flex', gap: 1 }}>
-            <Button onClick={() => navigate('/dashboard')}>Back to Dashboard</Button>
+            <Button onClick={() => navigate('/dashboard')}>Back to Quizzes</Button>
             <Button variant="outlined" onClick={() => navigate('/leaderboards')}>View Leaderboards</Button>
           </Box>
         </Box>
